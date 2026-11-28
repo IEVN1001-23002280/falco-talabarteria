@@ -1,0 +1,106 @@
+<!-- VISTA ADMINISTRADOR / EMPLEADOS: MENU LATERAL CON LOGO ARRIBA -->
+<div *ngIf="esAdmin; else vistaCliente" class="min-h-screen flex flex-col md:flex-row bg-[#FAF8F5]">
+  <!-- Barra superior solo en movil para abrir el menu lateral -->
+  <div class="md:hidden bg-[#0D0D0D] text-[#F7F7F7] px-4 py-3 flex items-center justify-between border-b-2 border-[#8B5A2B]">
+    <div class="flex items-center gap-2">
+      <img src="/logoCompleto.jpg" alt="FALCO" class="h-9 w-auto rounded object-contain bg-white/5" />
+      <span class="text-xs font-black uppercase tracking-widest text-[#C68B59]">Panel Admin</span>
+    </div>
+    <button type="button" (click)="toggleMenu()" class="px-3 py-1.5 rounded bg-[#8B5A2B] text-white text-xs font-bold uppercase cursor-pointer">
+      {{ menuAbierto ? 'Cerrar' : 'Menu' }}
+    </button>
+  </div>
+
+  <!-- Sidebar Lateral -->
+  <aside
+    [ngClass]="menuAbierto ? 'flex' : 'hidden md:flex'"
+    class="w-full md:w-64 bg-[#0D0D0D] text-[#F7F7F7] border-r-2 border-[#8B5A2B] flex-col justify-between shrink-0 md:min-h-screen md:sticky md:top-0 md:h-screen">
+    <div class="flex flex-col flex-1 overflow-y-auto">
+      <!-- Logo Completo arriba -->
+      <div class="p-4 border-b border-[#8B5A2B]/40 flex flex-col items-center text-center">
+        <img src="/logoCompleto.jpg" alt="FALCO Talabarteria" class="w-full max-h-24 object-contain rounded-lg" />
+        <p class="text-[10px] font-bold uppercase tracking-[0.2em] text-[#C68B59] mt-2">
+          Panel Administrativo
+        </p>
+      </div>
+
+      <!-- Enlaces verticales -->
+      <nav class="p-3 space-y-1">
+        <a *ngFor="let item of itemsPermitidos"
+          [routerLink]="item.route"
+          routerLinkActive="bg-[#8B5A2B] text-white shadow"
+          class="block px-3.5 py-2.5 rounded-lg text-xs font-bold uppercase tracking-wider text-[#E9DCC9] hover:bg-[#1E1B18] hover:text-white transition">
+          {{ item.label }}
+        </a>
+      </nav>
+    </div>
+
+    <!-- Perfil y Cerrar Sesion abajo -->
+    <div class="p-4 border-t border-[#8B5A2B]/40 bg-[#141211]">
+      <p class="text-xs font-black text-white truncate">{{ sesion?.nombre_completo }}</p>
+      <p class="text-[11px] text-[#C68B59] font-semibold mb-3">{{ sesion?.rol }}</p>
+      <button type="button" (click)="salir()"
+        class="w-full py-2 rounded-lg bg-[#8B5A2B] hover:bg-[#C68B59] text-white text-xs font-bold uppercase tracking-wider transition cursor-pointer">
+        Cerrar sesion
+      </button>
+    </div>
+  </aside>
+
+  <!-- Contenido principal -->
+  <main class="flex-1 p-4 sm:p-6 lg:p-8 overflow-x-hidden">
+    <router-outlet></router-outlet>
+  </main>
+</div>
+
+<!-- VISTA CLIENTE / PUBLICA: MENU HORIZONTAL COMO YA ESTABA -->
+<ng-template #vistaCliente>
+  <div class="min-h-screen flex flex-col bg-[#FAF8F5]">
+    <header class="bg-[#0D0D0D] text-[#F7F7F7] border-b-4 border-[#8B5A2B] sticky top-0 z-40 shadow-md">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-4">
+        <a routerLink="/utl/tienda" class="flex items-center gap-3">
+          <img src="/logoCompleto.jpg" alt="FALCO" class="h-10 w-auto rounded object-contain" />
+          <div>
+            <p class="text-sm sm:text-base font-black tracking-[0.22em] leading-none">FALCO</p>
+            <p class="text-[10px] uppercase tracking-widest text-[#C68B59]">Talabarteria Artesanal · Leon, Gto.</p>
+          </div>
+        </a>
+
+        <div class="flex items-center gap-3">
+          <ng-container *ngIf="sesion; else sinSesion">
+            <div class="text-right hidden sm:block">
+              <p class="text-xs font-bold leading-tight">{{ sesion.nombre_completo }}</p>
+              <p class="text-[10px] text-[#C68B59] font-semibold">{{ sesion.rol }}</p>
+            </div>
+            <button type="button" (click)="salir()"
+              class="px-3.5 py-2 rounded bg-[#8B5A2B] hover:bg-[#C68B59] text-white text-xs font-bold uppercase tracking-wider transition cursor-pointer">
+              Cerrar sesion
+            </button>
+          </ng-container>
+
+          <ng-template #sinSesion>
+            <a routerLink="/utl/auth"
+              class="px-4 py-2 rounded bg-[#8B5A2B] hover:bg-[#C68B59] text-white text-xs font-bold uppercase tracking-wider transition">
+              Iniciar sesion / Registrarse
+            </a>
+          </ng-template>
+        </div>
+      </div>
+
+      <!-- Barra de navegacion horizontal para cliente -->
+      <nav *ngIf="sesion" class="bg-[#161413] border-t border-[#8B5A2B]/30">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 py-2 flex flex-wrap gap-2">
+          <a *ngFor="let item of itemsPermitidos"
+            [routerLink]="item.route"
+            routerLinkActive="bg-[#8B5A2B] text-white"
+            class="px-3.5 py-1.5 rounded text-xs font-bold uppercase tracking-wider text-[#E9DCC9] hover:text-white transition">
+            {{ item.label }}
+          </a>
+        </div>
+      </nav>
+    </header>
+
+    <main class="flex-1 max-w-7xl w-full mx-auto p-4 sm:p-6">
+      <router-outlet></router-outlet>
+    </main>
+  </div>
+</ng-template>
